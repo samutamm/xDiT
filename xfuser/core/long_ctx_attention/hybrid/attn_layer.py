@@ -55,6 +55,10 @@ class xFuserLongContextAttention(LongContextAttention):
             attn_type: AttnType = AttnType.FA, the attention type supported inside long context attention, including "TORCH", "FA", "FA3", "SAGE_FP16", "SAGE_FP8"
             attn_processor: nn.Module = None, the attention processor can be passed in to replace the attention processor if attn_type is do not support it.
         """
+        if attn_type is None:
+            if torch.cuda.is_available():
+                from yunchang.kernels import AttnType
+                attn_type = AttnType.FA
         super().__init__(
             scatter_idx=scatter_idx,
             gather_idx=gather_idx,
@@ -63,10 +67,6 @@ class xFuserLongContextAttention(LongContextAttention):
             use_sync=use_sync,
             attn_type = attn_type,
         )
-        if attn_type is None:
-            if torch.cuda.is_available():
-                from yunchang.kernels import AttnType
-                attn_type = AttnType.FA
         self.use_kv_cache = use_kv_cache
         self.q_descale = q_descale
         self.k_descale = k_descale
